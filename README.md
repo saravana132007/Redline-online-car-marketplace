@@ -45,7 +45,7 @@ Redline-online-car-marketplace/
 
 
 - Car listing management
-- <img width="1047" height="860" alt="image" src="https://github.com/user-attachments/assets/92dde75a-1e0f-49a4-941e-2be4f7139087" />
+- <img width="800" height="auto" alt="image" src="https://github.com/user-attachments/assets/92dde75a-1e0f-49a4-941e-2be4f7139087" />
 
 - Responsive web interface
 - <img width="686" height="592" alt="image" src="https://github.com/user-attachments/assets/6d791244-1ada-4d84-8e77-438fcccdf516" />
