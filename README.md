@@ -1,5 +1,3 @@
-<img width="686" height="592" alt="image" src="https://github.com/user-attachments/assets/3c2446f3-11e7-4a0e-be2d-65a312d92aa5" /># REDLINE – Online Car Marketplace
-
 REDLINE is an online car marketplace designed to make buying and selling cars easier. The platform provides users with a simple interface to explore available cars, view vehicle details, and interact with car listings.
 
 ## About the Project
@@ -34,10 +32,10 @@ Redline-online-car-marketplace/
 ## Features
 
 - Online car marketplace interface
-- <img width="1896" height="875" alt="image" src="https://github.com/user-attachments/assets/4abfc13d-577f-4aec-ab06-5bac297ec2aa" />
+- <img width="1000" height="auto" alt="image" src="https://github.com/user-attachments/assets/4abfc13d-577f-4aec-ab06-5bac297ec2aa" />
 
 - Browse available car listings
-- <img width="1892" height="873" alt="image" src="https://github.com/user-attachments/assets/a642c38e-5454-4344-8b10-2aa89381b218" />
+- <img width="1000" height="auto" alt="image" src="https://github.com/user-attachments/assets/a642c38e-5454-4344-8b10-2aa89381b218" />
 
 - View car information and details
 - <img width="448" height="612" alt="image" src="https://github.com/user-attachments/assets/48d991d9-8a6b-4291-9b3b-644cc5a37439" />
