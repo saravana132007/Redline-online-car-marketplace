@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - REDLINE</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header>
+    <div class="wrap nav">
+        <a href="/" class="logo"><span class="dot"></span>REDLINE</a>
+    </div>
+</header>
+
+<section class="sec">
+<div class="wrap" style="max-width:440px;">
+
+    <% const isCheckoutRedirect = redirect && redirect.startsWith("/checkout"); %>
+
+    <div class="sec-head">
+        <% if (isCheckoutRedirect) { %>
+            <h2>Log in to continue</h2>
+            <p>Please log in to complete your purchase. Your car is saved - you'll be taken straight back to checkout.</p>
+        <% } else { %>
+            <h2>Log in</h2>
+            <p>Welcome back. Log in to buy a car or check your orders.</p>
+        <% } %>
+    </div>
+
+    <div class="hero-panel">
+
+        <% if (isCheckoutRedirect && !error) { %>
+            <div class="msg-inline show" style="background:#fff4e5;color:#8a5a00;border:1px solid #f3d9a8;">
+                🔒 You need to be logged in to purchase a vehicle.
+            </div>
+        <% } %>
+
+        <% if (error) { %>
+            <div class="msg-inline show err"><%= error %></div>
+        <% } %>
+
+        <form action="/login" method="POST">
+
+            <input type="hidden" name="redirect" value="<%= redirect %>">
+
+            <div class="field" style="margin-bottom:14px;">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="field" style="margin-bottom:14px;">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+
+            <button type="submit" class="btn btn-red" style="width:100%;justify-content:center;">Log In</button>
+
+        </form>
+
+        <p style="margin-top:16px;text-align:center;font-size:14px;color:var(--grey-500);">
+            Don't have an account?
+            <a href="/signup<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>">Sign up</a>
+        </p>
+
+    </div>
+
+</div>
+</section>
+
+</body>
+</html>

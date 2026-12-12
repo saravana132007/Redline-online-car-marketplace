@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - REDLINE</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header>
+    <div class="wrap nav">
+        <div class="logo">
+            <span class="dot"></span>REDLINE
+        </div>
+    </div>
+</header>
+
+<section class="sec">
+<div class="wrap">
+
+    <div class="sec-head">
+        <h2>Checkout</h2>
+        <p>Complete your purchase by entering your details.</p>
+    </div>
+
+    <div class="hero-panel" style="margin-bottom:30px;">
+
+    <h2>Order Summary</h2>
+
+    <hr style="margin:15px 0;">
+
+    <p><strong>Car:</strong> <%= carName %></p>
+
+    <p><strong>Price:</strong> ₹ <%= Number(price).toLocaleString() %></p>
+
+    <p><strong>Registration:</strong> ₹ 25,000</p>
+
+    <p><strong>Insurance:</strong> Included</p>
+
+    <hr style="margin:15px 0;">
+
+    <h3>Total: ₹ <%= (Number(price) + 25000).toLocaleString() %></h3>
+
+</div>
+
+  <form action="/checkout" method="POST" class="hero-panel">
+
+    <input type="hidden" name="carName" value="<%= carName %>">
+
+<input type="hidden" name="price" value="<%= price %>">
+
+    <input type="hidden" name="customerName" value="<%= user.name %>">
+
+        <input type="hidden" name="email" value="<%= user.email %>">
+
+    <div class="field-row">
+        <div class="field">
+            <label>Phone</label>
+            <input type="tel" name="phone" placeholder="10-digit number" required>
+        </div>
+
+        <div class="field">
+            <label>Pincode</label>
+            <input type="text" name="pincode" placeholder="600001">
+        </div>
+    </div>
+
+    <div class="field">
+        <label>Street Address</label>
+        <textarea name="address" rows="3" placeholder="House No, Street, Area" required></textarea>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label>City</label>
+            <input type="text" name="city" placeholder="Chennai">
+        </div>
+
+        <div class="field">
+            <label>State</label>
+            <input type="text" name="state" placeholder="Tamil Nadu">
+        </div>
+    </div>
+
+    <hr style="margin:30px 0;border:1px solid #eee;">
+
+    <h3 style="margin-bottom:20px;">Payment Method</h3>
+
+    <div style="display:flex;flex-direction:column;gap:15px;">
+
+        <label style="display:flex;align-items:center;gap:10px;">
+            <input type="radio" name="paymentMethod" value="UPI" required>
+            UPI Payment
+        </label>
+
+        <label style="display:flex;align-items:center;gap:10px;">
+            <input type="radio" name="paymentMethod" value="Credit Card">
+            Credit Card
+        </label>
+
+        <label style="display:flex;align-items:center;gap:10px;">
+            <input type="radio" name="paymentMethod" value="Debit Card">
+            Debit Card
+        </label>
+
+        <label style="display:flex;align-items:center;gap:10px;">
+            <input type="radio" name="paymentMethod" value="Cash on Delivery">
+            Cash on Delivery
+        </label>
+
+    </div>
+
+    <div style="margin-top:35px;text-align:center;">
+
+        <button class="btn btn-red" style="width:100%;padding:16px;font-size:16px;">
+            🚗 Place Order
+        </button>
+
+    </div>
+
+</form>
+
+</div>
+</section>
+
+</body>
+</html>

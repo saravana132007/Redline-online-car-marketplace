@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDLINE — Buy & Sell Cars</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header>
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="REDLINE home"><span class="dot" aria-hidden="true"></span>REDLINE</a>
+
+    <nav class="navlinks" id="navLinks" aria-label="Primary">
+      <a href="#market">Buy</a>
+      <a href="#sell" id="navSell">Sell</a>
+      <button type="button" class="navlink" id="navEmi">Financing</button>
+      <a href="#how">How it works</a>
+      <button type="button" class="navlink" id="navContact">Contact</button>
+    </nav>
+
+    <div class="navactions">
+      <% if (user) { %>
+        <div class="user-menu">
+          <button type="button" class="user-chip" id="userMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
+            <span class="avatar" aria-hidden="true"><%= user.name.charAt(0).toUpperCase() %></span>
+            <span class="uname"><%= user.name %></span>
+            <span class="chev" aria-hidden="true"></span>
+          </button>
+          <div class="user-dropdown" id="userDropdown" role="menu">
+            <a href="/orders" role="menuitem">My orders</a>
+            <a href="/logout" role="menuitem">Log out</a>
+          </div>
+        </div>
+      <% } else { %>
+        <button class="btn btn-ghost" id="navLogin">Log in</button>
+      <% } %>
+      <button class="btn btn-red" id="navList">List your car</button>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+<section class="hero">
+  <div class="hero-stripe"></div>
+  <div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">Verified listings · Zero agent fees</p>
+      <h1>Own the <span class="accent">road</span><br>on your terms.</h1>
+      <p class="lede">REDLINE connects real owners with real buyers. Every listing is inspected-grade, every price is negotiable, and every deal happens directly between you two — no middlemen.</p>
+      <div class="hero-stats">
+        <div class="stat"><b id="statCars"><%= cars.length %></b><span>Cars listed</span></div>
+        <div class="stat"><b>1,240+</b><span>Verified sellers</span></div>
+        <div class="stat"><b>18</b><span>Cities covered</span></div>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <p class="eyebrow">Quick search</p>
+      <div class="field-row">
+        <div class="field"><label>Make</label>
+          <select id="qMake"><option value="">Any make</option></select>
+        </div>
+        <div class="field"><label>Body type</label>
+          <select id="qBody">
+            <option value="">Any body</option>
+            <option>Sedan</option><option>SUV</option><option>Hatchback</option>
+            <option>Coupe</option><option>Convertible</option><option>Pickup</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Max budget</label>
+          <select id="qBudget">
+            <option value="">Any budget</option>
+            <option value="500000">Under 5,00,000</option>
+            <option value="1000000">Under 10,00,000</option>
+            <option value="2000000">Under 20,00,000</option>
+            <option value="5000000">Under 50,00,000</option>
+            <option value="<%= maxCarPrice %>">Under <%= Math.ceil(maxCarPrice/100000) %>,00,000</option>
+          </select>
+        </div>
+        <div class="field"><label>Fuel type</label>
+          <select id="qFuel">
+            <option value="">Any fuel</option>
+            <option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-solid" id="qSearchBtn">Search inventory →</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="market">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Inventory</p>
+        <h2>Cars ready to drive today</h2>
+      </div>
+      <p>Filter by budget, body type or fuel — or search by make and model above.</p>
+    </div>
+    <div class="market">
+      <aside class="filters">
+        <div class="filter-group">
+          <h4>Body type</h4>
+          <div class="chip-row" id="filterBody"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Fuel type</h4>
+          <div class="chip-row" id="filterFuel"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Max price</h4>
+          <input type="range" id="priceRange" min="300000" max="<%= maxCarPrice %>" step="50000" value="<%= maxCarPrice %>" style="width:100%;accent-color:var(--red);">
+          <div class="range-val" id="priceRangeVal">Up to ₹<%= maxCarPrice.toLocaleString("en-IN") %></div>
+        </div>
+        <button class="btn btn-ghost" id="clearFilters" style="width:100%;justify-content:center;">Clear filters</button>
+      </aside>
+      <div>
+        <div class="count-bar">
+          <span class="n" id="resultCount">0 cars found</span>
+          <div class="sortby">
+            <select id="sortSelect">
+              <option value="new">Newest first</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="km">Odometer: low to high</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" id="listingsGrid">
+
+<% cars.forEach(car => { %>
+
+<div class="card"
+     data-make="<%= car.make %>"
+     data-model="<%= car.model %>"
+     data-year="<%= car.year %>"
+     data-price="<%= car.price %>"
+     data-body="<%= car.bodyType %>"
+     data-fuel="<%= car.fuelType %>"
+     data-km="<%= car.km %>"
+     data-location="<%= car.location %>"
+     data-seller="<%= car.seller %>"
+     data-image="<%= car.image %>">
+
+    <img
+        src="<%= car.image %>"
+        alt="<%= car.make %> <%= car.model %>"
+        class="car-image">
+
+    <div class="car-info">
+
+        <h3><%= car.make %> <%= car.model %></h3>
+
+        <p>
+            <%= car.year %> • <%= car.fuelType %>
+        </p>
+
+        <p>
+            <%= car.bodyType %>
+        </p>
+
+        <h4>
+            ₹<%= car.price.toLocaleString("en-IN") %>
+        </h4>
+
+        <p>
+            <%= car.location %>
+        </p>
+
+        <button class="btn btn-red view-details">
+            View Details
+        </button>
+
+    </div>
+
+</div>
+<% }) %>     
+ </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Process</p><h2>Three steps to the keys</h2></div></div>
+    <div class="steps">
+      <div class="step"><div class="num">01 / SEARCH</div><h3>Filter the fleet</h3><p>Narrow thousands of listings down by budget, body type and fuel — see only what fits.</p></div>
+      <div class="step"><div class="num">02 / INSPECT</div><h3>Check every detail</h3><p>Full spec sheets, ownership history and an EMI calculator built into every listing page.</p></div>
+      <div class="step"><div class="num">03 / DRIVE</div><h3>Deal direct</h3><p>Message the seller, agree terms, and take delivery — no commission, no middlemen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sellcta" id="sell">
+  <div class="wrap sellcta-inner">
+    <div>
+      <p class="eyebrow" style="color:var(--red);">Selling a car?</p>
+      <h2>List it in under <span>two minutes</span>, reach real buyers today.</h2>
+      <p>No listing fees. No agent cuts. Just your car, your price, your terms.</p>
+    </div>
+    <button class="btn btn-red" id="sellCtaBtn">List your car free →</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="logo" style="color:var(--white);"><span class="dot"></span>REDLINE</div>
+      <p style="margin-top:14px;font-size:13.5px;color:#999;max-width:280px;">A direct-to-buyer car marketplace. Every listing owner-verified, every deal commission-free.</p>
+    </div>
+    <div>
+      <h4>Marketplace</h4>
+      <a href="#market">Browse cars</a>
+      <a href="#sell">Sell your car</a>
+      <a href="#" id="footEmi">Financing</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="#how">How it works</a>
+      <a href="#" id="footContact">Contact us</a>
+      <% if (user) { %>
+        <a href="/orders">My orders</a>
+      <% } else { %>
+        <a href="#" id="footLogin">Log in</a>
+      <% } %>
+    </div>
+    <div>
+      <h4>Get in touch</h4>
+      <a href="mailto:hello@redline.example">hello@redline.example</a>
+      <a href="tel:+911234567890">+91 12345 67890</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 REDLINE Motors. Demo marketplace — no real transactions occur.</span>
+    <span>Built vanilla — HTML / CSS / JS</span>
+  </div>
+</footer>
+
+<!-- ============ CAR DETAIL MODAL ============ -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-head">
+      <h3 id="detailTitle">Car details</h3>
+      <button class="modal-close" data-close="detailOverlay">x</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-media" id="detailMedia"></div>
+      <div class="detail-top">
+        <div>
+          <p class="eyebrow" id="detailTag">Sedan</p>
+          <div class="detail-price" id="detailPrice">₹0</div>
+        </div>
+        <div style="text-align:right;">
+          <p class="helper" id="detailLoc">Location</p>
+          <p class="helper" id="detailSeller">Seller</p>
+        </div>
+      </div>
+      <div class="spec-grid" id="detailSpecs"></div>
+      <div class="emi-box">
+        <h4>EMI Calculator</h4>
+        <div class="emi-row">
+          <label>Down payment</label>
+          <input type="range" id="emiDown" min="0" max="100" value="20">
+          <span class="val" id="emiDownVal">20%</span>
+        </div>
+        <div class="emi-row">
+          <label>Tenure (months)</label>
+          <input type="range" id="emiTenure" min="12" max="84" step="6" value="60">
+          <span class="val" id="emiTenureVal">60 mo</span>
+        </div>
+        <div class="emi-row">
+          <label>Interest rate</label>
+          <input type="range" id="emiRate" min="6" max="16" step="0.5" value="9.5">
+          <span class="val" id="emiRateVal">9.5%</span>
+        </div>
+        <div class="emi-result">
+          <span>Estimated monthly EMI</span>
+          <span class="amt" id="emiResult">₹0</span>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-red" id="detailBuyBtn">Buy this car</button>
+        <button class="btn btn-ghost" id="detailContactBtn">Contact seller</button>
+        <button class="btn btn-ghost" id="detailFavBtn">Save to favorites</button>
+      </div>
+      <div class="msg-inline" id="detailMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SELL / LIST CAR MODAL ============ -->
+<div class="overlay" id="sellOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>List your car</h3>
+      <button class="modal-close" data-close="sellOverlay">x</button>
+    </div>
+    <div class="modal-body">
+      <form id="sellForm">
+        <div class="field-row">
+          <div class="field"><label>Make</label><input type="text" id="sMake" required placeholder="e.g. Honda"></div>
+          <div class="field"><label>Model</label><input type="text" id="sModel" required placeholder="e.g. City"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Year</label><input type="number" id="sYear" required min="1990" max="2026" placeholder="2021"></div>
+          <div class="field"><label>Price (₹)</label><input type="number" id="sPrice" required min="10000" placeholder="850000"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Body type</label>
+            <select id="sBody"><option>Sedan</option><option>SUV</option><option>Hatchback</option><option>Coupe</option><option>Convertible</option><option>Pickup</option></select>
+          </div>
+          <div class="field"><label>Fuel type</label>
+            <select id="sFuel"><option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option></select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Odometer (km)</label><input type="number" id="sKm" required min="0" placeholder="34000"></div>
+          <div class="field"><label>City</label><input type="text" id="sCity" required placeholder="e.g. Noida"></div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Your name</label><input type="text" id="sSeller" required placeholder="Full name">
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Contact phone</label><input type="tel" id="sPhone" required placeholder="10-digit number">
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>Image path (optional)</label>
+          <input type="text" id="sImage" placeholder="/files/cars/your-photo.jpg">
+        </div>
+        <p class="helper" style="margin-bottom:14px;">Drop a photo into the <span class="mono">project/files/cars</span> folder first, then reference it here as <span class="mono">/files/cars/filename.jpg</span>. Leave blank to use the default icon.</p>
+        <button type="submit" class="btn btn-red" style="width:100%;justify-content:center;">Publish listing</button>
+        <div class="msg-inline" id="sellMsg"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ CONTACT MODAL ============ -->
+<div class="overlay" id="contactOverlay">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3 id="contactTitle">Contact us</h3>
+      <button class="modal-close" data-close="contactOverlay">x</button>
+    </div>
+    <div class="modal-body">
+      <form id="contactForm">
+        <div class="field" style="margin-bottom:12px;"><label>Your name</label><input type="text" id="cName" required></div>
+        <div class="field" style="margin-bottom:12px;"><label>Email</label><input type="email" id="cEmail" required></div>
+        <div class="field" style="margin-bottom:12px;"><label>Message</label><textarea id="cMsg" rows="4" required placeholder="I'm interested in..."></textarea></div>
+        <button type="submit" class="btn btn-red" style="width:100%;justify-content:center;">Send message</button>
+        <div class="msg-inline" id="contactMsg"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EMI STANDALONE MODAL (financing nav) ============ -->
+<div class="overlay" id="emiOverlay">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3>Financing calculator</h3>
+      <button class="modal-close" data-close="emiOverlay">x</button>
+    </div>
+    <div class="modal-body">
+      <div class="field" style="margin-bottom:14px;">
+        <label>Car price (₹)</label>
+        <input type="number" id="emiStandalonePrice" value="800000" min="10000">
+      </div>
+      <div class="emi-box" style="padding:0;background:none;">
+        <div class="emi-row"><label>Down payment</label><input type="range" id="emiStDown" min="0" max="100" value="20"><span class="val" id="emiStDownVal">20%</span></div>
+        <div class="emi-row"><label>Tenure (months)</label><input type="range" id="emiStTenure" min="12" max="84" step="6" value="60"><span class="val" id="emiStTenureVal">60 mo</span></div>
+        <div class="emi-row"><label>Interest rate</label><input type="range" id="emiStRate" min="6" max="16" step="0.5" value="9.5"><span class="val" id="emiStRateVal">9.5%</span></div>
+        <div class="emi-result"><span>Estimated monthly EMI</span><span class="amt" id="emiStResult">₹0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+<script>
+const IS_LOGGED_IN = <%- JSON.stringify(!!user) %>;
+
+document.addEventListener("DOMContentLoaded", () => {
+
+
+    // ==========================
+    // NAVBAR
+    // ==========================
+    const navLogin = document.getElementById("navLogin");
+    const navList = document.getElementById("navList");
+    const navContact = document.getElementById("navContact");
+    const navEmi = document.getElementById("navEmi");
+
+    const footEmi = document.getElementById("footEmi");
+    const footContact = document.getElementById("footContact");
+    const footLogin = document.getElementById("footLogin");
+
+    const hamburger = document.getElementById("hamburger");
+    const navLinks = document.getElementById("navLinks");
+
+    const sellOverlay = document.getElementById("sellOverlay");
+    const contactOverlay = document.getElementById("contactOverlay");
+    const emiOverlay = document.getElementById("emiOverlay");
+
+    // Mobile menu toggle - keeps aria-expanded in sync for screen readers
+    if (hamburger) {
+        hamburger.addEventListener("click", () => {
+            const isOpen = navLinks.classList.toggle("show");
+            hamburger.setAttribute("aria-expanded", String(isOpen));
+        });
+    }
+
+    // Close mobile menu after choosing a link, and on Escape
+    navLinks.querySelectorAll("a, button").forEach(el => {
+        el.addEventListener("click", () => {
+            navLinks.classList.remove("show");
+            hamburger.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            navLinks.classList.remove("show");
+            hamburger.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    if (navLogin) {
+        navLogin.addEventListener("click", () => {
+            window.location.href = "/login";
+        });
+    }
+
+    if (footLogin) {
+        footLogin.addEventListener("click", (e) => {
+            e.preventDefault();
+            window.location.href = "/login";
+        });
+    }
+
+    if (navList) {
+        navList.addEventListener("click", () => {
+            sellOverlay.classList.add("open");
+        });
+    }
+
+    if (navContact) {
+        navContact.addEventListener("click", () => {
+            contactOverlay.classList.add("open");
+        });
+    }
+
+    if (footContact) {
+        footContact.addEventListener("click", (e) => {
+            e.preventDefault();
+            contactOverlay.classList.add("open");
+        });
+    }
+
+    if (navEmi) {
+        navEmi.addEventListener("click", () => {
+            emiOverlay.classList.add("open");
+        });
+    }
+
+    if (footEmi) {
+        footEmi.addEventListener("click", (e) => {
+            e.preventDefault();
+            emiOverlay.classList.add("open");
+        });
+    }
+
+    // ==========================
+    // USER MENU (accessible dropdown)
+    // ==========================
+    const userMenuBtn = document.getElementById("userMenuBtn");
+    const userDropdown = document.getElementById("userDropdown");
+
+    if (userMenuBtn && userDropdown) {
+        function closeUserMenu() {
+            userDropdown.classList.remove("open");
+            userMenuBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function toggleUserMenu() {
+            const isOpen = userDropdown.classList.toggle("open");
+            userMenuBtn.setAttribute("aria-expanded", String(isOpen));
+            if (isOpen) {
+                const firstItem = userDropdown.querySelector("a, button");
+                if (firstItem) firstItem.focus();
+            }
+        }
+
+        userMenuBtn.addEventListener("click", toggleUserMenu);
+
+        document.addEventListener("click", (e) => {
+            if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+                closeUserMenu();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && userDropdown.classList.contains("open")) {
+                closeUserMenu();
+                userMenuBtn.focus();
+            }
+        });
+    }
+
+    // ==========================
+    // FILTERS
+    // ==========================
+    const cards = document.querySelectorAll(".card");
+
+    const bodyContainer = document.getElementById("filterBody");
+    const fuelContainer = document.getElementById("filterFuel");
+
+    const priceSlider = document.getElementById("priceRange");
+    const priceText = document.getElementById("priceRangeVal");
+
+    const makeSelect = document.getElementById("qMake");
+    const bodySelect = document.getElementById("qBody");
+    const fuelSelect = document.getElementById("qFuel");
+    const budgetSelect = document.getElementById("qBudget");
+    const searchBtn = document.getElementById("qSearchBtn");
+    const resultCount = document.getElementById("resultCount");
+
+    let selectedMake = "";
+    let selectedBody = "";
+    let selectedFuel = "";
+    let maxPrice = Number(priceSlider.value);
+
+    const bodyTypes = new Set();
+    const fuelTypes = new Set();
+    const makes = new Set();
+
+    cards.forEach(card => {
+        bodyTypes.add(card.dataset.body);
+        fuelTypes.add(card.dataset.fuel);
+        makes.add(card.dataset.make);
+    });
+
+    makes.forEach(make => {
+        const option = document.createElement("option");
+        option.value = make;
+        option.textContent = make;
+        makeSelect.appendChild(option);
+    });
+
+    bodyTypes.forEach(body => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = body;
+
+        btn.addEventListener("click", () => {
+
+            selectedBody = selectedBody === body ? "" : body;
+
+            document.querySelectorAll("#filterBody .chip")
+                .forEach(chip => chip.classList.remove("active"));
+
+            if(selectedBody) btn.classList.add("active");
+
+            filterCars();
+        });
+
+        bodyContainer.appendChild(btn);
+    });
+
+    fuelTypes.forEach(fuel => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = fuel;
+
+        btn.addEventListener("click", () => {
+
+            selectedFuel = selectedFuel === fuel ? "" : fuel;
+
+            document.querySelectorAll("#filterFuel .chip")
+                .forEach(chip => chip.classList.remove("active"));
+
+            if(selectedFuel) btn.classList.add("active");
+
+            filterCars();
+        });
+
+        fuelContainer.appendChild(btn);
+    });
+
+    priceSlider.addEventListener("input", () => {
+
+        maxPrice = Number(priceSlider.value);
+
+        priceText.textContent =
+            "Up to ₹" + maxPrice.toLocaleString("en-IN");
+
+        filterCars();
+
+    });
+
+    searchBtn.addEventListener("click", () => {
+
+        selectedMake = makeSelect.value;
+        selectedBody = bodySelect.value;
+        selectedFuel = fuelSelect.value;
+
+        if(budgetSelect.value){
+            maxPrice = Number(budgetSelect.value);
+            priceSlider.value = maxPrice;
+            priceText.textContent =
+                "Up to ₹" + maxPrice.toLocaleString("en-IN");
+        }
+
+        filterCars();
+
+    });
+
+    function filterCars(){
+
+        let visibleCars = 0;
+
+        cards.forEach(card => {
+
+            const make = card.dataset.make;
+            const body = card.dataset.body;
+            const fuel = card.dataset.fuel;
+            const price = Number(card.dataset.price);
+
+            const show =
+                (selectedMake === "" || make === selectedMake) &&
+                (selectedBody === "" || body === selectedBody) &&
+                (selectedFuel === "" || fuel === selectedFuel) &&
+                (price <= maxPrice);
+
+            if(show){
+                card.style.display = "";
+                visibleCars++;
+            }else{
+                card.style.display = "none";
+            }
+
+        });
+
+        resultCount.textContent = visibleCars + " Cars Found";
+    }
+
+    // ==========================
+    // VIEW DETAILS
+    // ==========================
+    const detailOverlay = document.getElementById("detailOverlay");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailMedia = document.getElementById("detailMedia");
+    const detailPrice = document.getElementById("detailPrice");
+    const detailTag = document.getElementById("detailTag");
+    const detailLoc = document.getElementById("detailLoc");
+    const detailSeller = document.getElementById("detailSeller");
+    const detailSpecs = document.getElementById("detailSpecs");
+
+    document.querySelectorAll(".view-details").forEach(button => {
+
+        button.addEventListener("click", function(){
+
+            const card = this.closest(".card");
+
+            detailTitle.textContent = card.dataset.make + " " + card.dataset.model;
+            detailPrice.textContent = "₹" + Number(card.dataset.price).toLocaleString("en-IN");
+            detailTag.textContent = card.dataset.body;
+            detailLoc.textContent = card.dataset.location;
+            detailSeller.textContent = "Seller : " + card.dataset.seller;
+
+            detailMedia.innerHTML = `
+                <img src="${card.dataset.image}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">
+            `;
+
+            detailSpecs.innerHTML = `
+                <div class="spec"><span>Year</span><b>${card.dataset.year}</b></div>
+                <div class="spec"><span>Fuel</span><b>${card.dataset.fuel}</b></div>
+                <div class="spec"><span>Body</span><b>${card.dataset.body}</b></div>
+                <div class="spec"><span>Kilometers</span><b>${Number(card.dataset.km).toLocaleString()} km</b></div>
+            `;
+
+            currentCarName = card.dataset.make + " " + card.dataset.model;
+            currentCarPrice = Number(card.dataset.price);
+            currentCarPriceForEmi = currentCarPrice;
+
+            if (typeof updateDetailEmi === "function") {
+                updateDetailEmi();
+            }
+
+            const detailMsgReset = document.getElementById("detailMsg");
+            if (detailMsgReset) {
+                detailMsgReset.className = "msg-inline";
+                detailMsgReset.removeAttribute("style");
+            }
+
+            detailOverlay.classList.add("open");
+        });
+
+    });
+
+    // ==========================
+    // CLOSE MODALS
+    // ==========================
+    document.querySelectorAll(".modal-close").forEach(btn => {
+
+        btn.addEventListener("click", () => {
+            document.getElementById(btn.dataset.close).classList.remove("open");
+        });
+
+    });
+
+    document.querySelectorAll(".overlay").forEach(overlay => {
+        overlay.addEventListener("click", (e) => {
+            if (e.target === overlay) overlay.classList.remove("open");
+        });
+    });
+
+    // ==========================
+    // TOAST
+    // ==========================
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMsg");
+    let toastTimer;
+
+    function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    // ==========================
+    // EMI CALCULATOR (helper)
+    // ==========================
+    function calcEMI(price, downPct, tenureMonths, ratePct) {
+        const principal = price * (1 - downPct / 100);
+        const monthlyRate = ratePct / 12 / 100;
+
+        if (monthlyRate === 0) return principal / tenureMonths;
+
+        const emi =
+            (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
+            (Math.pow(1 + monthlyRate, tenureMonths) - 1);
+
+        return emi;
+    }
+
+    function wireEmiBox({ getPrice, priceInput, downInput, downVal, tenureInput, tenureVal, rateInput, rateVal, resultEl }) {
+        function update() {
+            const price = getPrice ? getPrice() : Number(priceInput.value || 0);
+            const down = Number(downInput.value);
+            const tenure = Number(tenureInput.value);
+            const rate = Number(rateInput.value);
+
+            downVal.textContent = down + "%";
+            tenureVal.textContent = tenure + " mo";
+            rateVal.textContent = rate + "%";
+
+            const emi = calcEMI(price, down, tenure, rate);
+            resultEl.textContent = "₹" + Math.round(emi).toLocaleString("en-IN");
+        }
+
+        [downInput, tenureInput, rateInput].forEach(el => el.addEventListener("input", update));
+        if (priceInput) priceInput.addEventListener("input", update);
+
+        update();
+        return update;
+    }
+
+    // Detail modal EMI (price comes from whichever car is currently selected)
+    let currentCarPriceForEmi = 0;
+
+    const updateDetailEmi = wireEmiBox({
+        getPrice: () => currentCarPriceForEmi,
+        downInput: document.getElementById("emiDown"),
+        downVal: document.getElementById("emiDownVal"),
+        tenureInput: document.getElementById("emiTenure"),
+        tenureVal: document.getElementById("emiTenureVal"),
+        rateInput: document.getElementById("emiRate"),
+        rateVal: document.getElementById("emiRateVal"),
+        resultEl: document.getElementById("emiResult")
+    });
+
+    // Standalone EMI modal (financing nav link) - user types their own price
+    wireEmiBox({
+        priceInput: document.getElementById("emiStandalonePrice"),
+        downInput: document.getElementById("emiStDown"),
+        downVal: document.getElementById("emiStDownVal"),
+        tenureInput: document.getElementById("emiStTenure"),
+        tenureVal: document.getElementById("emiStTenureVal"),
+        rateInput: document.getElementById("emiStRate"),
+        rateVal: document.getElementById("emiStRateVal"),
+        resultEl: document.getElementById("emiStResult")
+    });
+
+    // ==========================
+    // BUY NOW / CONTACT SELLER (from detail modal)
+    // ==========================
+    const detailBuyBtn = document.getElementById("detailBuyBtn");
+    const detailContactBtn = document.getElementById("detailContactBtn");
+    const detailFavBtn = document.getElementById("detailFavBtn");
+    const detailMsg = document.getElementById("detailMsg");
+
+    if (detailBuyBtn && !IS_LOGGED_IN) {
+        detailBuyBtn.innerHTML = "🔒 Log in to buy";
+        detailBuyBtn.setAttribute("title", "You need to be logged in to purchase a vehicle");
+    }
+
+    let currentCarName = "";
+    let currentCarPrice = 0;
+
+    if (detailBuyBtn) {
+        detailBuyBtn.addEventListener("click", () => {
+            const checkoutUrl = "/checkout?carName=" + encodeURIComponent(currentCarName) +
+                        "&price=" + encodeURIComponent(currentCarPrice);
+
+            if (!IS_LOGGED_IN) {
+                const loginUrl = "/login?redirect=" + encodeURIComponent(checkoutUrl);
+
+                detailMsg.innerHTML =
+                    '🔒 Please <a href="' + loginUrl + '" style="color:#8a5a00;text-decoration:underline;font-weight:600;">log in</a> ' +
+                    'to purchase this vehicle. You\'ll be brought straight back to checkout.';
+                detailMsg.className = "msg-inline show";
+                detailMsg.style.background = "#fff4e5";
+                detailMsg.style.color = "#8a5a00";
+                detailMsg.style.border = "1px solid #f3d9a8";
+
+                detailMsg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                return;
+            }
+
+            window.location.href = checkoutUrl;
+        });
+    }
+
+    if (detailContactBtn) {
+        detailContactBtn.addEventListener("click", () => {
+            detailMsg.textContent = "Message sent — the seller will reach out to you shortly.";
+            detailMsg.className = "msg-inline show ok";
+        });
+    }
+
+    if (detailFavBtn) {
+        detailFavBtn.addEventListener("click", () => {
+            detailFavBtn.textContent =
+                detailFavBtn.textContent === "Save to favorites" ? "Saved ✓" : "Save to favorites";
+        });
+    }
+
+    // ==========================
+    // SELL FORM (client-side demo)
+    // ==========================
+    const sellForm = document.getElementById("sellForm");
+    const sellMsg = document.getElementById("sellMsg");
+
+    if (sellForm) {
+        sellForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            sellMsg.textContent = "Listing submitted! Our team will review it shortly.";
+            sellMsg.className = "msg-inline show ok";
+            setTimeout(() => {
+                sellOverlay.classList.remove("open");
+                sellMsg.className = "msg-inline";
+                sellForm.reset();
+                showToast("Your car listing has been submitted.");
+            }, 1200);
+        });
+    }
+
+    // ==========================
+    // CONTACT FORM (client-side demo)
+    // ==========================
+    const contactForm = document.getElementById("contactForm");
+    const contactMsg = document.getElementById("contactMsg");
+
+    if (contactForm) {
+        contactForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            contactMsg.textContent = "Message sent! We'll get back to you soon.";
+            contactMsg.className = "msg-inline show ok";
+            setTimeout(() => {
+                contactOverlay.classList.remove("open");
+                contactMsg.className = "msg-inline";
+                contactForm.reset();
+                showToast("Your message has been sent.");
+            }, 1200);
+        });
+    }
+
+    filterCars();
+
+});
+</script>
+</body>
+</html>

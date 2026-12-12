@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | REDLINE</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<header>
+    <div class="wrap nav">
+        <div class="logo">
+            <span class="dot"></span>REDLINE
+        </div>
+
+        <a href="/" class="btn btn-red">
+            Home
+        </a>
+    </div>
+</header>
+
+<section class="sec">
+
+<div class="wrap">
+
+<div class="sec-head" style="text-align:center;">
+    <h2>My Orders</h2>
+    <p>Track your vehicle bookings and their current status.</p>
+</div>
+
+<% if(orders.length === 0){ %>
+
+<div class="hero-panel" style="text-align:center;padding:70px;">
+
+    <h2>No Orders Found</h2>
+
+    <p style="margin:15px 0 25px;">
+        You haven't booked any vehicles yet.
+    </p>
+
+    <a href="/" class="btn btn-red">
+        Browse Cars
+    </a>
+
+</div>
+
+<% } else { %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:30px;">
+
+<% orders.forEach(order=>{ %>
+
+<div class="hero-panel" style="padding:28px;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+
+        <div>
+            <h2 style="margin-bottom:5px;"><%= order.carName %></h2>
+
+            <small style="color:#888;">
+                Order ID:
+                <%= order.orderId || order._id.toString().slice(-8).toUpperCase() %>
+            </small>
+        </div>
+
+        <span style="
+            background:#e8f5e9;
+            color:#2e7d32;
+            padding:8px 16px;
+            border-radius:25px;
+            font-weight:bold;">
+
+            🟢 Processing
+
+        </span>
+
+    </div>
+
+    <hr style="margin:20px 0;">
+
+    <table style="width:100%;line-height:2;border-collapse:collapse;">
+
+        <tr>
+            <td><strong>Customer</strong></td>
+            <td><%= order.customerName %></td>
+        </tr>
+
+        <tr>
+            <td><strong>Phone</strong></td>
+            <td><%= order.phone %></td>
+        </tr>
+
+        <tr>
+            <td><strong>Payment</strong></td>
+            <td><%= order.paymentMethod %></td>
+        </tr>
+
+        <tr>
+            <td><strong>Amount</strong></td>
+            <td>₹ <%= Number(order.price).toLocaleString() %></td>
+        </tr>
+
+        <tr>
+            <td><strong>Date</strong></td>
+            <td><%= new Date(order.orderDate).toDateString() %></td>
+        </tr>
+
+    </table>
+
+    <hr style="margin:20px 0;">
+
+    <form
+        id="cancelForm-<%= order._id %>"
+        action="/cancel-order/<%= order._id %>"
+        method="POST">
+
+        <button
+            type="button"
+            class="btn btn-red"
+            style="width:100%;"
+            onclick="cancelOrder('<%= order._id %>')">
+
+            Cancel Order
+
+        </button>
+
+    </form>
+
+</div>
+
+<% }) %>
+
+</div>
+
+<% } %>
+
+</div>
+
+</section>
+
+<script>
+function cancelOrder(id){
+
+    const form = document.getElementById("cancelForm-" + id);
+    const button = form.querySelector("button");
+
+    // Get the order card
+    const card = form.closest(".hero-panel");
+
+    button.disabled = true;
+    button.innerHTML = "Cancelling...";
+
+    // Wait 2 seconds
+    setTimeout(function(){
+
+        // Fade out over 1 second
+        card.style.transition = "opacity 1s ease";
+        card.style.opacity = "0";
+
+        // Submit after fade animation
+        setTimeout(function(){
+
+            form.submit();
+
+        },1000);
+
+    },2000);
+
+}
+</script>
+
+</body>
+</html>
